@@ -1,6 +1,6 @@
 // The app's views: home, a topic layer, a reference page, all experiments, search.
-import { useEffect, useState } from "react";
-import { Hero, Labs, Quiz, Subs, Blocks, Table, ToLink, strip, slug, splitTitle } from "../components/Pieces.jsx";
+import { useEffect, useRef, useState } from "react";
+import { Hero, Labs, Quiz, Subs, Blocks, Table, ToLink, MiniArt, SecHead, Icon, useReveal, strip, slug, splitTitle } from "../components/Pieces.jsx";
 import { LABS } from "../lib/labs.js";
 import { api, scores } from "../api.js";
 
@@ -9,35 +9,68 @@ export function Home({ guide, topics, refPages }) {
   const done = topics.filter(t => best[t.id] >= 4).length;
   const labelTable = intro.intro.find(b => b.table);
   const labelText = intro.intro.find(b => b.p && b.p.startsWith("A label"));
+  const labs = [...topics, ...refPages].flatMap(t => t.labs.map(id => ({ id, t })));
+  const myths = (guide.find(s => s.title.startsWith("Pop psychology"))?.subs[0]?.blocks.find(b => b.table)?.table.rows || []).map(r => strip(r[0]));
+  const car = useRef(null);
+  const slide = dir => car.current?.scrollBy({ left: dir * car.current.clientWidth * 0.8, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  useReveal("home");
   return (
     <>
       <Hero art="brain" hue={168} big>
         <p className="kicker">An interactive companion to the psychology starter guide</p>
         <h1>How do neurons, minds and crowds make behaviour?</h1>
         <p className="lede">Nine layers, from a single synapse to a whole society. Each one explains the mechanism, rates the evidence, and gives you something to play with: illusions, classic experiments and simulators.</p>
-        <div className="row"><a className="btn" href="#biology">Start at the neuron</a><a className="btn ghost light" href="#experiments">Jump to the experiments</a></div>
+        <div className="row"><a className="btn" href="#biology">Start at the neuron →</a><a className="btn ghost light" href="#experiments">Jump to the experiments</a></div>
+        <div className="stats">
+          <div className="stat"><b>9</b><span>layers, biology to society</span></div>
+          <div className="stat"><b>{labs.length}</b><span>playable experiments</span></div>
+          <div className="stat"><b>{topics.reduce((n, t) => n + t.questions, 0)}</b><span>quiz questions</span></div>
+          <div className="stat"><b>{done}/9</b><span>quizzes passed here</span></div>
+        </div>
       </Hero>
       <main className="wrap">
-        <section className="ladder-sec">
-          <h2>Nine layers, each explaining the next</h2>
-          <p className="muted">{done ? `You've passed ${done} of 9 quizzes on this device.` : "Quiz results are kept on this device only."}</p>
-          <ol className="ladder">{topics.map(t => (
-            <li key={t.id} style={{ "--h": t.hue }}><a href={"#" + t.id}>
-              <span className="n">{t.n}</span><span className="nm">{t.short}</span><span className="tg">{t.tag}</span>
-              <span className="pr">{best[t.id] != null ? `${best[t.id]}/${t.questions}` : `${t.labs.length} lab${t.labs.length === 1 ? "" : "s"}`}</span>
-            </a></li>
-          ))}</ol>
-          <p className="arrow">From biology up to society</p>
+        <section className="reveal">
+          <div className="head-row"><h2>Nine layers, each explaining the next</h2></div>
+          <div className="flow">Biology <i /> Society</div>
+          <div className="gallery">{topics.map(t => (
+            <a key={t.id} className="tile" href={"#" + t.id} style={{ "--h": t.hue }}>
+              <MiniArt art={t.art} hue={t.hue} />
+              <span className="n">{String(t.n).padStart(2, "0")}</span>
+              <span className={"pr" + (best[t.id] >= 4 ? " ok" : "")}>{best[t.id] != null ? `Quiz ${best[t.id]}/${t.questions}` : `${t.labs.length} lab${t.labs.length === 1 ? "" : "s"}`}</span>
+              <h3>{t.short}</h3>
+              <p>{t.tag}</p>
+              <span className="go">Explore the layer →</span>
+            </a>
+          ))}</div>
         </section>
-        <section>
-          <h2>Every claim carries an evidence label</h2>
-          {labelText && <p>{strip(labelText.p)}</p>}
+        <section className="reveal">
+          <div className="head-row">
+            <SecHead icon="play">Experiments to try first</SecHead>
+            <div className="car-nav"><button onClick={() => slide(-1)} aria-label="Previous experiments">←</button><button onClick={() => slide(1)} aria-label="More experiments">→</button></div>
+          </div>
+          <div className="carousel" ref={car}>{labs.map(({ id, t }) => (
+            <ToLink key={id} page={t.id} to="play" className="exp" style={{ "--h": t.hue }}>
+              <span className="t">{t.short}</span><h4>{LABS[id].title}</h4><p>{LABS[id].line}</p>
+            </ToLink>
+          ))}</div>
+        </section>
+      </main>
+      {myths.length > 0 && (
+        <div className="ticker" aria-label="Popular claims that the evidence does not support">
+          <div className="ticker-track">{[...myths, ...myths].map((m, k) => <span key={k} aria-hidden={k >= myths.length}><b>Myth</b>{m}</span>)}</div>
+        </div>
+      )}
+      <main className="wrap">
+        <section className="reveal">
+          <SecHead icon="evidence">Every claim carries an evidence label</SecHead>
+          {labelText && <p className="muted" style={{ maxWidth: "70ch" }}>{strip(labelText.p)}</p>}
           {labelTable && <Table t={labelTable.table} />}
         </section>
-        <section>
-          <h2>Tools for thinking</h2>
+        <section className="reveal">
+          <SecHead icon="checker">Tools for thinking</SecHead>
           <div className="refs">{refPages.map(r => (
             <a key={r.id} className="ref" href={"#" + r.id} style={{ "--h": r.hue }}>
+              <span className="ico"><Icon name={r.id} /></span>
               <h3>{r.short}</h3>
               <p>{strip(guide.find(s => s.title.startsWith(r.find))?.intro.find(b => b.p)?.p || "")}</p>
             </a>
@@ -51,14 +84,19 @@ export function Home({ guide, topics, refPages }) {
 export function Topic({ topic, guide, topics }) {
   const s = guide.find(x => x.title.startsWith(topic.n + "."));
   const [name, tag] = splitTitle(s.title);
-  const idx = topics.indexOf(topic), prev = topics[idx - 1], next = topics[idx + 1];
+  const idx = topics.indexOf(topic), prev = topics[idx - 1], next = topics[idx + 1], best = scores.get();
+  useReveal(topic.id);
   return (
     <>
       <Hero art={topic.art} hue={topic.hue}>
+        <span className="ghost-n" aria-hidden="true">{String(topic.n).padStart(2, "0")}</span>
         <p className="kicker">Layer {topic.n} of 9</p>
         <h1>{name}</h1>
         <p className="sub-h">{tag}</p>
         <p className="lede">{s.intro.map(b => strip(b.p || "")).join(" ")}</p>
+        <nav className="layermap" aria-label="All layers">{topics.map(t => (
+          <a key={t.id} href={"#" + t.id} title={t.short} className={t.id === topic.id ? "on" : best[t.id] >= 4 ? "done" : ""} style={{ "--h": t.hue }}>{t.n}</a>
+        ))}</nav>
       </Hero>
       <nav className="scroll secnav" style={{ "--h": topic.hue }} aria-label="Sections">
         {topic.labs.length > 0 && <ToLink page={topic.id} to="play">Play</ToLink>}
@@ -68,7 +106,7 @@ export function Topic({ topic, guide, topics }) {
       <main className="wrap" style={{ "--h": topic.hue }}>
         <Labs ids={topic.labs} />
         <Subs section={s} />
-        <section className="quiz" id="quiz"><h2>Check what stuck</h2><Quiz topic={topic} next={next} /></section>
+        <section className="quiz reveal" id="quiz"><SecHead icon="quiz">Check what stuck</SecHead><Quiz topic={topic} next={next} /></section>
         <nav className="pn">
           {prev ? <a href={"#" + prev.id}><small>Previous layer</small>{prev.short}</a> : <a href="#"><small>Back to</small>All layers</a>}
           {next ? <a className="nx" href={"#" + next.id}><small>Next layer</small>{next.short}</a> : <a className="nx" href="#fallacies"><small>Next</small>Fallacies</a>}
@@ -82,6 +120,7 @@ export function RefPage({ page, guide }) {
   const s = guide.find(x => x.title.startsWith(page.find));
   const [name, tag] = splitTitle(s.title.replace(", grouped", ": grouped").replace(", explained", ": explained").replace(" and why", ": and why"));
   const sources = page.id === "books" ? guide.find(x => x.title.startsWith("Sources")) : null;
+  useReveal(page.id);
   return (
     <>
       <Hero art={page.art} hue={page.hue}>
@@ -92,9 +131,9 @@ export function RefPage({ page, guide }) {
       </Hero>
       <main className="wrap" style={{ "--h": page.hue }}>
         <Labs ids={page.labs} />
-        <section className="sub"><Blocks blocks={s.intro.slice(1)} title={s.title} /></section>
+        {s.intro.length > 1 && <section className="sub reveal"><Blocks blocks={s.intro.slice(1)} title={s.title} /></section>}
         <Subs section={s} />
-        {sources && <section className="sub"><h2>{sources.title}</h2><Blocks blocks={sources.intro} /></section>}
+        {sources && <section className="sub reveal"><SecHead icon="evidence">{sources.title}</SecHead><Blocks blocks={sources.intro} /></section>}
       </main>
     </>
   );

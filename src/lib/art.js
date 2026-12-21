@@ -140,6 +140,7 @@
     }
     function frame(now) {
       if (!net) return;
+      if (!visible && !still) { raf = requestAnimationFrame(frame); return; }
       const t = (now - t0) / 1000;
       ctx.clearRect(0, 0, w, h);
       const gx = w > 900 ? w * 0.64 : w / 2, g = ctx.createRadialGradient(gx, h * 0.5, 0, gx, h * 0.5, Math.max(w, h) * 0.6);
@@ -179,10 +180,12 @@
       }
       if (!still) raf = requestAnimationFrame(frame);
     }
+    let visible = true;
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }); io.observe(canvas);
     const ro = new ResizeObserver(size); ro.observe(canvas);
     size();
     if (!still) raf = requestAnimationFrame(frame);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); };
   }
 
   export { mount };

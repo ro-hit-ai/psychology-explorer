@@ -23,6 +23,55 @@ export function Hero({ art, hue, big, children }) {
   );
 }
 
+// A small animated picture for a card.
+export function MiniArt({ art, hue }) {
+  const ref = useRef(null);
+  useEffect(() => mount(ref.current, art, hue), [art, hue]);
+  return <canvas ref={ref} aria-hidden="true" />;
+}
+
+// Fade sections in as they scroll into view. Call once per page with a value that changes per page.
+export function useReveal(dep) {
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+    const t = setTimeout(() => document.querySelectorAll("main .reveal:not(.in)").forEach(el => io.observe(el)), 30);
+    return () => { clearTimeout(t); io.disconnect(); };
+  }, [dep]);
+}
+
+// Line icons for section headings and tools.
+const ICONS = {
+  mechanism: "M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8z",
+  evidence: "M4 20h16M7 16V10M12 16V5M17 16v-8",
+  debate: "M4 6h10v7H8l-4 3zM10 13v2h6l4 3v-9h-6",
+  question: "M9 9a3 3 0 1 1 4.5 2.6c-.9.5-1.5 1.2-1.5 2.4M12 18h.01M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z",
+  everyday: "M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6",
+  link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
+  play: "M8 5v14l11-7z",
+  quiz: "M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11",
+  design: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  reform: "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z",
+  fallacies: "M12 3l9 16H3zM12 10v4M12 17h.01",
+  biases: "M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6z",
+  myths: "M12 2l2.5 6.5L21 9l-5 4.5L17.5 21 12 17l-5.5 4L8 13.5 3 9l6.5-.5z",
+  checker: "M4 6h16M4 12h10M4 18h7M17 15l2 2 4-4",
+  books: "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M8 7h7"
+};
+export function Icon({ name }) {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[name] || ICONS.mechanism} /></svg>;
+}
+const iconFor = t => {
+  const l = t.toLowerCase();
+  return l.includes("mechanism") ? "mechanism" : l.includes("evidence") || l.includes("key ") ? "evidence"
+    : l.includes("competing") ? "debate" : l.includes("open q") ? "question" : l.includes("everyday") ? "everyday"
+    : l.includes("interest") ? "link" : l.includes("design") ? "design" : l.includes("reform") ? "reform"
+    : l.includes("group") || l.includes("trap") ? "fallacies" : l.includes("myth") ? "myths" : l.includes("flag") ? "checker" : "biases";
+};
+export function SecHead({ icon, children }) {
+  return <div className="sec-head"><span className="sec-ico"><Icon name={icon} /></span><h2>{children}</h2></div>;
+}
+
 /* ---------- labs ---------- */
 const labState = {};
 export function Lab({ id }) {
@@ -46,8 +95,8 @@ export function Lab({ id }) {
 export function Labs({ ids }) {
   if (!ids?.length) return null;
   return (
-    <section className="labs" id="play">
-      <h2>Play with it</h2>
+    <section className="labs reveal" id="play">
+      <SecHead icon="play">Play with it</SecHead>
       <div className="lab-grid">{ids.map(id => <Lab key={id} id={id} />)}</div>
     </section>
   );
@@ -74,8 +123,11 @@ export function Quiz({ topic, next }) {
   if (final) {
     return (
       <div>
-        <p className="big">{final.score} of {final.total}.</p>
-        <p>{final.verdict}</p>
+        <ScoreBurst win={final.score >= 4} />
+        <div className="score-ring">
+          <svg viewBox="0 0 120 120" aria-hidden="true"><circle className="bg" cx="60" cy="60" r="50" /><circle className="fg" cx="60" cy="60" r="50" strokeDasharray="314.2" strokeDashoffset={314.2 * (1 - final.score / final.total)} /></svg>
+          <div><p className="big">{final.score} of {final.total}</p><p>{final.verdict}</p></div>
+        </div>
         <div className="row">
           <button className="btn ghost" onClick={restart}>Try again</button>
           {next && <a className="btn" href={"#" + next.id}>Next: {next.short}</a>}
@@ -115,7 +167,19 @@ export function Quiz({ topic, next }) {
   );
 }
 
+function ScoreBurst({ win }) {
+  if (!win || matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
+  const colors = ["#ff5a3c", "#4fd18b", "#6fa8ff", "#f2b04a", "#b9a1ff"];
+  return (
+    <div className="burst" aria-hidden="true">{Array.from({ length: 36 }, (_, k) => {
+      const a = (k / 36) * Math.PI * 2, d = 160 + (k % 5) * 40;
+      return <i key={k} style={{ "--c": colors[k % 5], "--x": `${Math.cos(a) * d}px`, "--y": `${Math.sin(a) * d}px`, "--r": `${k * 47}deg` }} />;
+    })}</div>
+  );
+}
+
 /* ---------- guide text ---------- */
+const LEVEL = { strong: 4, mod: 3, cont: 2, hyp: 2, weak: 1 };
 function badge(s) {
   const t = strip(s).trim(), l = t.toLowerCase();
   const k = l.startsWith("strong") ? "strong" : l.startsWith("moderate") || l.startsWith("overstated") ? "mod" : l.startsWith("contested") ? "cont" : l.startsWith("hypothesis") ? "hyp" : "weak";
@@ -131,8 +195,11 @@ export function Table({ t }) {
       <div className="studies">{t.rows.map((r, k) => {
         const b = badge(r[si]);
         return (
-          <article className="study" key={k}>
-            <span className={"badge " + b.k}>{b.head}</span>
+          <article className={"study " + b.k} key={k}>
+            <div className="study-top">
+              <span className={"badge " + b.k}>{b.head}</span>
+              <span className="meter4" title={b.head + " evidence"}>{[1, 2, 3, 4].map(n => <i key={n} className={n <= LEVEL[b.k] ? "on" : ""} />)}</span>
+            </div>
             <Html as="h4" html={r[0]} />
             <Html as="p" html={(claim ? r[2] : r[1]) || ""} />
             {b.rest && <p className="note">{b.rest}</p>}
@@ -159,7 +226,7 @@ export function Blocks({ blocks, title = "" }) {
     if (b.table) return <Table key={k} t={b.table} />;
     if (!b.ul) return null;
     if (/mechanism|explanations|interests|reforms|spread/.test(t) && b.ul.every(x => /^<b>/.test(x)))
-      return <div className="cards" key={k}>{b.ul.map((x, j) => { const m = x.match(/^<b>(.*?)<\/b>\s*(.*)$/s); return <article className="card" key={j}><Html as="h4" html={m[1].replace(/:$/, "")} /><Html as="p" html={m[2]} /></article>; })}</div>;
+      return <div className={"cards" + (/mechanism|reforms/.test(t) ? " num" : "")} key={k}>{b.ul.map((x, j) => { const m = x.match(/^<b>(.*?)<\/b>\s*(.*)$/s); return <article className="card" key={j}><Html as="h4" html={m[1].replace(/:$/, "")} /><Html as="p" html={m[2]} /></article>; })}</div>;
     if (/explanations|reforms|interests|spread|why myths/.test(t))
       return <div className="cards" key={k}>{b.ul.map((x, j) => { const [h, p] = splitTitle(strip(x)); return <article className="card" key={j}><h4>{h}</h4><p>{p}</p></article>; })}</div>;
     if (/open questions/.test(t)) return <ul className="qs" key={k}>{b.ul.map((x, j) => <Html as="li" key={j} html={x} />)}</ul>;
@@ -169,8 +236,8 @@ export function Blocks({ blocks, title = "" }) {
 
 export function Subs({ section }) {
   return section.subs.map(x => (
-    <section key={x.title} className={"sub" + (/everyday example/i.test(x.title) ? " every" : "")} id={slug(x.title)}>
-      <h2>{x.title.replace("Key studies and evidence status", "Evidence, and how well it has held up")}</h2>
+    <section key={x.title} className={"sub reveal" + (/everyday example/i.test(x.title) ? " every" : "")} id={slug(x.title)}>
+      {/everyday example/i.test(x.title) ? <h2>{x.title}</h2> : <SecHead icon={iconFor(x.title)}>{x.title.replace("Key studies and evidence status", "Evidence, and how well it has held up")}</SecHead>}
       <Blocks blocks={x.blocks} title={x.title} />
     </section>
   ));

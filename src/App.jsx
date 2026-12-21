@@ -36,6 +36,17 @@ export default function App() {
   const topic = data?.topics.find(t => t.id === hash);
   const ref = data?.refPages.find(r => r.id === hash);
 
+  // Tint the page background with the current layer's hue, and track reading progress.
+  useEffect(() => {
+    document.body.style.setProperty("--page-h", String(topic?.hue ?? ref?.hue ?? 168));
+  }, [topic, ref]);
+  useEffect(() => {
+    const bar = document.querySelector(".progress");
+    const on = () => { const h = document.documentElement.scrollHeight - innerHeight; bar?.style.setProperty("--p", h > 0 ? String(Math.min(1, scrollY / h)) : "0"); };
+    on(); addEventListener("scroll", on, { passive: true }); addEventListener("resize", on);
+    return () => { removeEventListener("scroll", on); removeEventListener("resize", on); };
+  }, [hash, data]);
+
   useEffect(() => {
     document.title = (topic ? topic.short + " · " : ref ? ref.short + " · " : "") + "Psychology explorer";
   }, [topic, ref]);
@@ -60,6 +71,7 @@ export default function App() {
 
   return (
     <>
+      <div className="progress" aria-hidden="true" />
       <div className="bar">
         <a className="brand" href="#">
           <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="9" cy="12" r="3" /><circle cx="22" cy="8" r="3" /><circle cx="24" cy="22" r="3" /><circle cx="11" cy="24" r="3" /><path d="M9 12L22 8L24 22L11 24Z M9 12L24 22" /></svg>
@@ -70,9 +82,21 @@ export default function App() {
         </nav>
       </div>
       {page}
-      <footer className="foot"><div className="wrap">
-        <p>Built from “A starter guide to human psychology” (December 2026). Evidence labels describe the current state of the evidence, not a final verdict. This is a learning tool, not a psychological assessment.</p>
-        <p>Central question: how do biological, cognitive, psychological and social mechanisms interact to produce human behaviour?</p>
+      <footer className="foot"><div className="wrap foot-grid">
+        <div>
+          <a className="brand" href="#">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="9" cy="12" r="3" /><circle cx="22" cy="8" r="3" /><circle cx="24" cy="22" r="3" /><circle cx="11" cy="24" r="3" /><path d="M9 12L22 8L24 22L11 24Z M9 12L24 22" /></svg>
+            Psychology explorer
+          </a>
+          <p>How do biological, cognitive, psychological and social mechanisms interact to produce human behaviour?</p>
+        </div>
+        <div>
+          <p>Explore</p>
+          <div className="foot-links">{NAV.map(([id, label]) => <a key={id} href={"#" + id}>{label}</a>)}</div>
+        </div>
+        <div>
+          <p>Built from “A starter guide to human psychology” (December 2026). Evidence labels describe the current state of the evidence, not a final verdict. This is a learning tool, not a psychological assessment.</p>
+        </div>
       </div></footer>
     </>
   );
