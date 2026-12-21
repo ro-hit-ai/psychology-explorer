@@ -198,3 +198,10 @@ blockquote { margin: 10px 0; padding: 16px 20px; background: var(--bg); border-l
   .stack td::before { content: attr(data-l); float: inline-start; width: 7.5em; margin-inline-start: -8em; white-space: normal; font-weight: 600 }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important } }
+
+/* search */
+.search-box { color: #c9d6d1; max-width: 640px }
+.search-box input { display: block; width: 100%; margin-top: 8px; font: inherit; font-size: 18px; padding: 14px 16px; border-radius: 14px; border: 1.5px solid #ffffff44; background: #ffffff12; color: #fff; min-height: 52px }
+.results { display: grid; gap: 10px; padding-top: 20px }
+.result { display: block; padding: 16px 18px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); color: var(--ink); text-decoration: none }
+.result .where { display: block; font-size: 14px; color: var(--acc); font-weight: 600; margin-bottom: 4px }

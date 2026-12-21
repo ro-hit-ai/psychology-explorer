@@ -1,6 +1,6 @@
-/* Content of the psychology guide, converted from the source document.
-   Edit text here; the app renders it. Evidence labels live in the Status columns. */
-window.GUIDE = [
+// Text of "A starter guide to human psychology", by section. Edit here; the API serves it.
+// Strings may hold simple markup (<b>, <i>, <a>) that was escaped when converted.
+export default [
  {
   "title": "How to use this guide",
   "intro": [

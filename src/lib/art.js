@@ -2,7 +2,6 @@
    Each picture is a network of glowing nodes sampled inside a shape (a brain, a neuron,
    an eye, memory shards and so on), linked to near neighbours, with signals travelling
    along the links. Shapes are density functions on a unit square: d(x, y) from 0 to 1. */
-{
   const TAU = Math.PI * 2;
   const rnd = (seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647);
   const segDist = (px, py, ax, ay, bx, by) => {
@@ -186,5 +185,4 @@
     return () => { cancelAnimationFrame(raf); ro.disconnect(); };
   }
 
-  window.HeroArt = { mount };
-}
+  export { mount };

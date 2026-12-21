@@ -1,7 +1,6 @@
 /* Interactive labs: illusions, classic experiments and simulators.
    Each lab has a title, a line on the mechanism, and run(el) which draws it into el.
    run may return a cleanup function, called when the page changes. */
-{
   const $ = (el, s) => el.querySelector(s);
   const $$ = (el, s) => [...el.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -9,7 +8,7 @@
   const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
   const tables = find => {
-    const s = (window.GUIDE || []).find(x => x.title.startsWith(find));
+    const s = GUIDE.find(x => x.title.startsWith(find));
     if (!s) return [];
     return s.subs.flatMap(sub => sub.blocks.filter(b => b.table).map(b => ({ sub: sub.title, ...b.table })));
   };
@@ -45,6 +44,9 @@
     const t = (m1 - m2) / Math.sqrt(sp * (1 / n1 + 1 / n2)), df = n1 + n2 - 2;
     return ibeta(df / 2, 0.5, df / (df + t * t));
   }
+
+  let GUIDE = [];
+  export const setGuide = g => { GUIDE = g || []; };
 
   const LABS = {};
 
@@ -537,7 +539,7 @@
     run(el) {
       const myths = tables("Pop psychology").flatMap(t => t.rows.map(r => ({ c: strip(r[0]), e: strip(r[1]), s: strip(r[2]), myth: true })));
       const good = [];
-      (window.GUIDE || []).slice(1, 10).forEach(sec => sec.subs.forEach(sub => sub.blocks.forEach(b => {
+      GUIDE.slice(1, 10).forEach(sec => sec.subs.forEach(sub => sub.blocks.forEach(b => {
         if (!b.table) return; const h = b.table.head.map(strip);
         b.table.rows.forEach(r => {
           if (h[0] === "Claim" && strip(r[1]).startsWith("Strong")) good.push({ c: strip(r[0]), e: strip(r[2]), s: "Strong" });
@@ -566,7 +568,7 @@
     title: "Run a claim through the checklist",
     line: "Paste a headline or claim, then answer the ten questions. The meter shows how much the claim has earned your trust so far.",
     run(el, state) {
-      const sec = (window.GUIDE || []).find(s => s.title.startsWith("How to evaluate"));
+      const sec = GUIDE.find(s => s.title.startsWith("How to evaluate"));
       const qs = sec ? sec.intro.filter(b => b.ul).flatMap(b => b.ul) : [];
       const st = state.checker || (state.checker = { claim: "", a: {} });
       el.innerHTML = `<label>The claim<textarea id="ck-claim" rows="2" placeholder="For example: Posing like a superhero for two minutes makes you more confident"></textarea></label>
@@ -588,5 +590,4 @@
     }
   };
 
-  window.LABS = LABS;
-}
+  export { LABS };
