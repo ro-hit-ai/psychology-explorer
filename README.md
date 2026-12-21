@@ -6,6 +6,8 @@ An interactive way to learn psychology from the ground up: nine layers that buil
 
 Every topic explains the **mechanism** rather than the definition, puts an **evidence label** on each famous study (Strong, Moderate, Contested, Weak or failed, Hypothesis), lays out **competing explanations** and **open questions**, and ends with a **quiz**. Each one also has something to play with.
 
+Built with a **React** front end (Vite) and a **Node.js** back end that runs as a Netlify Function.
+
 ## What's inside
 
 | Layer | Topic | Things to play with |
@@ -20,43 +22,62 @@ Every topic explains the **mechanism** rather than the definition, puts an **evi
 | 8 | Personality and development | Why MBTI types flip on retest when dimensions don't |
 | 9 | Methods and the replication crisis | p-hacking simulator: 1,000 studies of an effect that doesn't exist |
 
-Plus reference pages, each with its own game or tool:
+Plus reference pages, each with its own game or tool: logical fallacies (spot the fallacy), cognitive biases (Ebbinghaus illusion, gambler's fallacy coin simulator), pop psychology myths ("myth or supported?" cards), a claim checker, the reading list, an index of all 21 experiments, and full-text search.
 
-- **Logical fallacies**, grouped by how they trick you, with a "spot the fallacy" game
-- **Cognitive biases**, explained by mechanism, with the Ebbinghaus illusion and a gambler's fallacy coin simulator
-- **Pop psychology myths** and why they spread, with a "myth or supported?" card game
-- **Claim checker**: run any headline through ten questions
-- **Reading list** and the sources checked for the evidence labels
+Each page opens with a generative, animated network picture drawn for that layer (a brain, a neuron, an eye, memory shards, a crowd and so on).
 
-Each topic page opens with a generative, animated network picture drawn for that layer (a brain, a neuron, an eye, memory shards, a crowd and so on).
+## How it works
 
-## Run it
+```
+Browser (React)                       Node.js API (/api/*)
+  pages, labs, hero art      ──────►    GET  /api/topics              topic list, no answers
+  quiz UI                               GET  /api/guide               full guide text
+                                        GET  /api/quiz/:topic         questions only
+                                        POST /api/quiz/:topic/check   { index, choice } -> right answer + why
+                                        POST /api/quiz/:topic/score   { answers } -> score + verdict
+                                        GET  /api/search?q=...        search across the guide
+```
 
-It's a static site with no build step and no dependencies.
+Quiz answers and explanations never ship to the browser: the API checks each answer and scores the attempt.
+
+```
+src/                 React app
+  App.jsx            shell, navigation, hash routing (#biology, #search …)
+  pages/Pages.jsx    home, topic, reference, experiments and search views
+  components/        hero art, labs, quiz, guide text blocks
+  lib/labs.js        every illusion, experiment, simulator and game
+  lib/art.js         generative hero pictures (canvas)
+  styles.css         all styling (light and dark themes, topic colours)
+api/core.mjs         the Node.js API: routing and logic, shared by both servers below
+netlify/functions/   Netlify Function that serves api/core.mjs at /api/* in production
+server/index.mjs     local Node server: API + Vite dev server, or API + built site
+data/guide.mjs       the guide's text: sections, studies, evidence labels, tables
+data/topics.mjs      topic settings (colour, picture, labs) and quizzes with answers
+tests/               API tests (node --test)
+netlify.toml         build and functions settings
+```
+
+## Run it locally
+
+Needs Node.js 20 or newer.
 
 ```bash
-python3 -m http.server 8000
+npm install
+npm run dev        # http://localhost:8787 with hot reload
+npm test           # API tests
+npm run build      # production build into dist/
+npm start          # serve dist/ plus the API on http://localhost:8787
 ```
 
-Then open http://localhost:8000. Opening `index.html` directly from disk also works in most browsers.
+## Deploy
 
-To deploy, any static host works (GitHub Pages, Netlify, Cloudflare Pages). The repository is private for now.
+On Netlify, `netlify.toml` does the work: it runs `npm run build`, publishes `dist/`, and deploys `netlify/functions/api.mjs` as the API at `/api/*`. Connect the repository in Netlify, or run `netlify deploy --prod` with the Netlify CLI.
 
-## How it's organised
+## Editing
 
-```
-index.html        page shell, top navigation, footer
-css/style.css     all styling (light and dark themes, topic colours)
-js/content.js     the guide's text: sections, studies, evidence labels, tables
-js/extras.js      topic settings (colour, picture, labs) and the quizzes
-js/art.js         generative hero pictures (canvas)
-js/labs.js        every illusion, experiment, simulator and game
-js/app.js         routing (#biology, #perception …) and page rendering
-```
-
-- To fix or extend the text, edit `js/content.js`. The app renders it as it is.
-- To add a quiz question, add an entry to that topic's `quiz` list in `js/extras.js` (`q` question, `a` answers, `c` index of the right one, `why` explanation).
-- To add a lab, add an entry to `LABS` in `js/labs.js` with `title`, `line` and `run(el)`, then list its key in a topic's `labs` in `js/extras.js`.
+- **Text:** edit `data/guide.mjs`. Strings may hold simple `<b>`, `<i>` and `<a>` markup.
+- **Quiz questions:** add to a topic's `quiz` list in `data/topics.mjs` (`q` question, `a` answers, `c` index of the right one, `why` explanation).
+- **A new lab:** add an entry to `LABS` in `src/lib/labs.js` with `title`, `line` and `run(el)`, then list its key in a topic's `labs` in `data/topics.mjs`.
 
 Quiz scores are kept in the browser's local storage on that device only.
 
