@@ -73,6 +73,10 @@ npm start          # serve dist/ plus the API on http://localhost:8787
 
 On Netlify, `netlify.toml` does the work: it runs `npm run build`, publishes `dist/`, and deploys `netlify/functions/api.mjs` as the API at `/api/*`. Connect the repository in Netlify, or run `netlify deploy --prod` with the Netlify CLI.
 
+### Netlify's free plan and this private repo
+
+On Netlify's free plan, a private repository only builds commits made by a verified member of the Netlify team. Commits made by Claude are signed as Claude, so Netlify blocks them ("Unrecognized Git contributor"). To publish Claude's changes, have Claude push them to a branch and open a pull request, then merge it on GitHub yourself with **Create a merge commit**. The merge commit is yours, so Netlify builds and publishes it.
+
 ## Editing
 
 - **Text:** edit `data/guide.mjs`. Strings may hold simple `<b>`, `<i>` and `<a>` markup.
