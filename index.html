@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Psychology explorer</title>
+<meta name="claude:search" content="An interactive psychology learning app that climbs nine layers from neurons to society, with an evidence label on every claim. Each topic has animated glowing network art, playable illusions and experiments such as Müller-Lyer, the Asch line test and a p-hacking simulator, and a quiz. Also covers logical fallacies, cognitive biases, pop psychology myths, a claim checklist and a reading list.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Instrument+Sans:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="bar">
+  <a class="brand" href="#"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="9" cy="12" r="3"/><circle cx="22" cy="8" r="3"/><circle cx="24" cy="22" r="3"/><circle cx="11" cy="24" r="3"/><path d="M9 12L22 8L24 22L11 24Z M9 12L24 22"/></svg>Psychology explorer</a>
+  <nav class="topnav scroll" aria-label="Topics">
+    <a href="#biology">Biology</a><a href="#perception">Perception</a><a href="#memory">Memory</a><a href="#thinking">Thinking</a><a href="#emotion">Emotion</a><a href="#self">Self</a><a href="#social">Social</a><a href="#personality">Personality</a><a href="#methods">Methods</a><a href="#fallacies">Fallacies</a><a href="#biases">Biases</a><a href="#myths">Myths</a><a href="#checker">Claim checker</a><a href="#books">Reading</a><a href="#experiments">All experiments</a>
+  </nav>
+</div>
+<div id="view"><p class="wrap">Loading the explorer…</p></div>
+<footer class="foot"><div class="wrap">
+  <p>Built from “A starter guide to human psychology” (December 2026). Evidence labels describe the current state of the evidence, not a final verdict. This is a learning tool, not a psychological assessment.</p>
+  <p>Central question: how do biological, cognitive, psychological and social mechanisms interact to produce human behaviour?</p>
+</div></footer>
+<script src="js/content.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/art.js"></script>
+<script src="js/labs.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
