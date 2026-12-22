@@ -2,9 +2,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Hero, Labs, Quiz, Subs, Blocks, Table, ToLink, MiniArt, SecHead, Icon, useReveal, strip, slug, splitTitle } from "../components/Pieces.jsx";
 import { LABS } from "../lib/labs.js";
-import { api, scores } from "../api.js";
+import { api, scores, cards } from "../api.js";
+import { TopicExtras, STATUS } from "./Study.jsx";
 
-export function Home({ guide, topics, refPages }) {
+export function Home({ guide, topics, refPages, lib }) {
   const intro = guide[0], best = scores.get();
   const done = topics.filter(t => best[t.id] >= 4).length;
   const labelTable = intro.intro.find(b => b.table);
@@ -19,12 +20,13 @@ export function Home({ guide, topics, refPages }) {
       <Hero art="brain" hue={168} big>
         <p className="kicker">An interactive companion to the psychology starter guide</p>
         <h1>How do neurons, minds and crowds make behaviour?</h1>
-        <p className="lede">Nine layers, from a single synapse to a whole society. Each one explains the mechanism, rates the evidence, and gives you something to play with: illusions, classic experiments and simulators.</p>
+        <p className="lede">Nine layers, from a single synapse to a whole society. Each one explains the mechanism, rates the evidence, shows which famous studies survived replication, and gives you something to play with: illusions, classic experiments and simulators.</p>
         <div className="row"><a className="btn" href="#biology">Start at the neuron →</a><a className="btn ghost light" href="#experiments">Jump to the experiments</a></div>
         <div className="stats">
           <div className="stat"><b>9</b><span>layers, biology to society</span></div>
           <div className="stat"><b>{labs.length}</b><span>playable experiments</span></div>
-          <div className="stat"><b>{topics.reduce((n, t) => n + t.questions, 0)}</b><span>quiz questions</span></div>
+          <div className="stat"><b>{lib.replications.length}</b><span>findings checked for replication</span></div>
+          <div className="stat"><b>{lib.concepts.length}</b><span>key concepts to review</span></div>
           <div className="stat"><b>{done}/9</b><span>quizzes passed here</span></div>
         </div>
       </Hero>
@@ -67,8 +69,34 @@ export function Home({ guide, topics, refPages }) {
           {labelTable && <Table t={labelTable.table} />}
         </section>
         <section className="reveal">
+          <SecHead icon="replications">Study like a scientist</SecHead>
+          <div className="refs study-tools">
+            <a className="ref" href="#replications" style={{ "--h": 190 }}>
+              <span className="ico"><Icon name="replications" /></span>
+              <h3>Replication tracker</h3>
+              <p>{lib.replications.length} famous findings and what happened when big teams repeated them.</p>
+              <span className="rep-bar" aria-label="Share of findings by outcome">{Object.keys(STATUS).map(k => <i key={k} className={STATUS[k].k} style={{ flex: lib.replications.filter(r => r.status === k).length }} title={STATUS[k].label} />)}</span>
+            </a>
+            <a className="ref" href="#glossary" style={{ "--h": 265 }}>
+              <span className="ico"><Icon name="glossary" /></span>
+              <h3>Glossary</h3>
+              <p>{lib.concepts.length} key ideas from every layer, each in a sentence or two.</p>
+            </a>
+            <a className="ref" href="#review" style={{ "--h": 205 }}>
+              <span className="ico"><Icon name="review" /></span>
+              <h3>Flashcards</h3>
+              <p>{(() => { const n = lib.concepts.filter(c => cards.due(c.term)).length; return `${n} card${n === 1 ? "" : "s"} due. Spaced review, the method memory research supports best.`; })()}</p>
+            </a>
+            <a className="ref" href="#library" style={{ "--h": 35 }}>
+              <span className="ico"><Icon name="library" /></span>
+              <h3>Library</h3>
+              <p>Free textbooks and courses from OpenStax, Noba, MIT and Yale, plus {lib.books.length} books sorted by layer.</p>
+            </a>
+          </div>
+        </section>
+        <section className="reveal">
           <SecHead icon="checker">Tools for thinking</SecHead>
-          <div className="refs">{refPages.map(r => (
+          <div className="refs">{refPages.filter(r => r.id !== "books").map(r => (
             <a key={r.id} className="ref" href={"#" + r.id} style={{ "--h": r.hue }}>
               <span className="ico"><Icon name={r.id} /></span>
               <h3>{r.short}</h3>
@@ -81,7 +109,7 @@ export function Home({ guide, topics, refPages }) {
   );
 }
 
-export function Topic({ topic, guide, topics }) {
+export function Topic({ topic, guide, topics, lib }) {
   const s = guide.find(x => x.title.startsWith(topic.n + "."));
   const [name, tag] = splitTitle(s.title);
   const idx = topics.indexOf(topic), prev = topics[idx - 1], next = topics[idx + 1], best = scores.get();
@@ -101,11 +129,15 @@ export function Topic({ topic, guide, topics }) {
       <nav className="scroll secnav" style={{ "--h": topic.hue }} aria-label="Sections">
         {topic.labs.length > 0 && <ToLink page={topic.id} to="play">Play</ToLink>}
         {s.subs.map(x => <ToLink key={x.title} page={topic.id} to={slug(x.title)}>{x.title.replace("Key studies and evidence status", "Evidence").replace(/:.*/, "")}</ToLink>)}
+        <ToLink page={topic.id} to="concepts">Concepts</ToLink>
+        {lib.replications.some(r => r.topic === topic.id) && <ToLink page={topic.id} to="replications">Replications</ToLink>}
+        <ToLink page={topic.id} to="deeper">Go deeper</ToLink>
         <ToLink page={topic.id} to="quiz">Quiz</ToLink>
       </nav>
       <main className="wrap" style={{ "--h": topic.hue }}>
         <Labs ids={topic.labs} />
         <Subs section={s} />
+        <TopicExtras topic={topic} lib={lib} topics={topics} />
         <section className="quiz reveal" id="quiz"><SecHead icon="quiz">Check what stuck</SecHead><Quiz topic={topic} next={next} /></section>
         <nav className="pn">
           {prev ? <a href={"#" + prev.id}><small>Previous layer</small>{prev.short}</a> : <a href="#"><small>Back to</small>All layers</a>}
@@ -165,14 +197,14 @@ export function Search({ topics, refPages }) {
     const t = setTimeout(() => api.search(q).then(setRes).catch(() => setRes({ results: [], error: true })), 250);
     return () => clearTimeout(t);
   }, [q]);
-  const label = id => [...topics, ...refPages].find(x => x.id === id)?.short || id;
+  const label = id => [...topics, ...refPages].find(x => x.id === id)?.short || { glossary: "Glossary", replications: "Replication tracker" }[id] || id;
   return (
     <>
       <Hero art="scatter" hue={190}>
         <p className="kicker">Search</p>
         <h1>Find any idea in the guide</h1>
         <label className="search-box">Search the guide
-          <input id="search-q" type="search" autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="Try dopamine, Milgram, anchoring or MBTI" />
+          <input id="search-q" type="search" autoFocus value={q} onChange={e => setQ(e.target.value)} placeholder="Try dopamine, Milgram, ego depletion or MBTI" />
         </label>
       </Hero>
       <main className="wrap">

@@ -2,6 +2,7 @@
 // the Netlify Function (production) and the local Node server (development).
 import GUIDE from "../data/guide.mjs";
 import { TOPICS, REF_PAGES } from "../data/topics.mjs";
+import { OPEN, READINGS, BOOKS, CONCEPTS, REPLICATIONS } from "../data/library.mjs";
 
 const json = (body, status = 200, extra = {}) =>
   new Response(JSON.stringify(body), {
@@ -68,6 +69,15 @@ function search(q) {
     walk(sec.intro, "");
     sec.subs.forEach(s => walk(s.blocks, s.title));
   }
+  // Glossary terms and the replication tracker are searchable too.
+  for (const c of CONCEPTS) {
+    const plain = `${c.term}: ${c.def}`, at = plain.toLowerCase().indexOf(term);
+    if (at >= 0) results.unshift({ page: "glossary", section: "Glossary", sub: c.term, text: plain });
+  }
+  for (const r of REPLICATIONS) {
+    const plain = `${r.name}. ${r.claim} ${r.verdict}`, at = plain.toLowerCase().indexOf(term);
+    if (at >= 0) results.unshift({ page: "replications", section: "Replication tracker", sub: r.name, text: plain.slice(Math.max(0, at - 70), at + 130) });
+  }
   return { results: results.slice(0, 40), total: results.length };
 }
 
@@ -80,6 +90,7 @@ export async function handle(req) {
       if (!parts.length || parts[0] === "health") return json({ ok: true, topics: TOPICS.length });
       if (parts[0] === "topics") return json(topicSummaries(), 200, cached);
       if (parts[0] === "guide") return json(GUIDE, 200, cached);
+      if (parts[0] === "library") return json({ open: OPEN, readings: READINGS, books: BOOKS, concepts: CONCEPTS, replications: REPLICATIONS }, 200, cached);
       if (parts[0] === "search") return json(search(url.searchParams.get("q")));
       if (parts[0] === "quiz" && parts[1]) {
         const q = quizFor(parts[1]);

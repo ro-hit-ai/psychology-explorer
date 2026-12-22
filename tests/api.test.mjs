@@ -43,3 +43,24 @@ test("unknown paths answer 404", async () => {
   assert.equal((await handle(new Request("http://t/api/nope"))).status, 404);
   assert.equal((await handle(new Request("http://t/api/quiz/nope"))).status, 404);
 });
+
+test("library has sources, books, concepts and replications for every layer", async () => {
+  const lib = await get("library");
+  const { topics } = await get("topics");
+  assert.ok(lib.open.length >= 5 && lib.open.every(o => o.url.startsWith("https://") && o.licence));
+  for (const t of topics) {
+    assert.ok(lib.readings[t.id]?.length, "readings for " + t.id);
+    assert.ok(lib.books.some(b => b.topic === t.id), "books for " + t.id);
+    assert.ok(lib.concepts.filter(c => c.topic === t.id).length >= 5, "concepts for " + t.id);
+  }
+  const ids = new Set(topics.map(t => t.id));
+  assert.ok(lib.replications.every(r => ids.has(r.topic) && ["holds", "mixed", "failed", "discredited"].includes(r.status) && r.test.title));
+  assert.equal(new Set(lib.concepts.map(c => c.term)).size, lib.concepts.length);
+});
+
+test("search finds glossary terms and replications", async () => {
+  const r = await get("search?q=ego depletion");
+  assert.ok(r.results.some(x => x.page === "replications"));
+  const g = await get("search?q=heuristic");
+  assert.ok(g.results.some(x => x.page === "glossary"));
+});

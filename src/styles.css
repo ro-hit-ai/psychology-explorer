@@ -311,6 +311,65 @@ blockquote { margin: 12px 0; padding: 18px 22px; background: rgba(0, 0, 0, .25);
 .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease }
 .reveal.in { opacity: 1; transform: none }
 
+/* ---------- study tools: replications, library, glossary, flashcards ---------- */
+.stat.as-btn { font: inherit; color: inherit; text-align: left; cursor: pointer; transition: all .2s }
+.stat.as-btn b { color: var(--c) } .stat.strong { --c: var(--strong) } .stat.cont { --c: var(--cont) } .stat.weak { --c: var(--weak) } .stat.hyp { --c: var(--hyp) }
+.stat.as-btn:hover, .stat.as-btn.on { border-color: var(--c); box-shadow: 0 0 0 1px var(--c), 0 10px 30px -12px var(--c) }
+.reps { margin-top: 10px }
+.rep .claim { font-family: Syne, sans-serif; font-size: 17px; color: #fff; line-height: 1.35 }
+.rep details { margin-top: 8px }
+.rep summary { cursor: pointer; color: var(--acc); font-size: 14px; font-weight: 600; list-style: none; min-height: 32px; display: flex; align-items: center }
+.rep summary::before { content: "+"; display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 8px; border-radius: 50%; border: 1px solid currentColor; font-size: 13px; transition: transform .2s }
+.rep details[open] summary::before { transform: rotate(45deg) }
+.rep summary::-webkit-details-marker { display: none }
+.rep .note b { display: block; color: var(--ink); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2px }
+.rep .note + .note { border-top: 0; padding-top: 8px }
+.cite a { color: var(--acc); text-underline-offset: 3px }
+.tag-link { display: inline-block; margin-top: 12px; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; text-decoration: none; color: hsl(var(--h) 85% 70%); background: hsl(var(--h) 80% 55% / .14); box-shadow: inset 0 0 0 1px hsl(var(--h) 80% 60% / .35) }
+.linkish { background: none; border: 0; padding: 0; color: var(--acc); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px }
+.refs.open .ref p { -webkit-line-clamp: 6 }
+.ref .kind { display: block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: hsl(var(--h) 85% 65%); margin-bottom: 10px }
+.ref .by { color: var(--ink); font-size: 14px; margin-bottom: 8px }
+.ref h3 { color: #fff }
+.study-tools .ref { min-height: 210px }
+.rep-bar { display: flex; height: 8px; gap: 3px; margin-top: 16px; border-radius: 4px; overflow: hidden }
+.rep-bar i { background: var(--c) } .rep-bar .strong { --c: var(--strong) } .rep-bar .cont { --c: var(--cont) } .rep-bar .weak { --c: var(--weak) } .rep-bar .hyp { --c: var(--hyp) }
+.shelf { margin: 34px 0 }
+.shelf h3 a { color: hsl(var(--h) 85% 68%); text-decoration: none; font-size: 22px }
+.refs-list { columns: 2 360px; column-gap: 36px; padding-left: 22px; color: #c5d3ce; font-size: 15px }
+.refs-list li { break-inside: avoid; margin-bottom: 10px; padding-left: 4px }
+.refs-list li::marker { color: var(--acc); font-size: 13px }
+.az { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 22px }
+.az a { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--edge); color: var(--ink); text-decoration: none; font: 700 15px Syne, sans-serif }
+.az a:hover { border-color: var(--acc); color: var(--acc) }
+.gloss { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 14px }
+.g-item { position: relative; padding: 20px 20px 18px; border-radius: 18px; border: 1px solid var(--edge); background: linear-gradient(160deg, hsl(var(--h) 70% 50% / .10), rgba(255, 255, 255, .02) 55%); scroll-margin-top: 140px; transition: border-color .2s, transform .2s }
+.g-item:hover { border-color: hsl(var(--h) 80% 60% / .45); transform: translateY(-3px) }
+.g-item h4 { color: #fff; font-size: 19px; margin-bottom: 6px }
+.g-item p { color: #c5d3ce; font-size: 15.5px; margin: 0 }
+.g-item .tag-link { margin-top: 12px }
+.gloss.small { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)) }
+.deck { max-width: 640px; margin: 10px auto 0; text-align: center }
+.deck.done { padding: 50px 20px; border: 1px dashed var(--line); border-radius: var(--r) }
+.center { justify-content: center; text-align: center }
+.flash-card { position: relative; display: block; width: 100%; height: 320px; margin: 18px 0 22px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; perspective: 1400px }
+.flash-card .face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 32px; border-radius: 26px; backface-visibility: hidden; transition: transform .6s cubic-bezier(.2, .8, .2, 1); border: 1px solid hsl(var(--h) 80% 60% / .35); box-shadow: 0 30px 80px -40px hsl(var(--h) 90% 55% / .8) }
+.flash-card .front { background: radial-gradient(circle at 30% 20%, hsl(var(--h) 80% 50% / .35), transparent 60%), linear-gradient(160deg, hsl(var(--h) 40% 14%), hsl(var(--h) 30% 7%)) }
+.flash-card .back { transform: rotateY(180deg); background: linear-gradient(160deg, hsl(var(--h) 35% 16%), hsl(var(--h) 25% 8%)); font-size: 20px; line-height: 1.5; color: #fff }
+.flash-card.flipped .front { transform: rotateY(-180deg) }
+.flash-card.flipped .back { transform: rotateY(0) }
+.flash-card small { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: hsl(var(--h) 85% 68%) }
+.flash-card b { font: 800 clamp(30px, 6vw, 46px)/1.05 Syne, sans-serif; color: #fff }
+.flash-card em { font-style: normal; color: var(--ink2); font-size: 15px }
+kbd { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 6px; font: 600 12px "Instrument Sans", sans-serif; border: 1px solid currentColor; opacity: .7 }
+.deeper { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 28px }
+.deeper h3 { font-size: 20px; color: #fff }
+.readings { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px }
+.readings li { padding: 14px 16px; border-radius: 14px; border: 1px solid var(--edge); background: rgba(255, 255, 255, .03); color: var(--ink) }
+.readings li a { color: var(--acc); font-weight: 600; text-underline-offset: 3px }
+.readings li span { display: block; color: var(--ink2); font-size: 14px; margin-top: 3px }
+@media (max-width: 600px) { .flash-card { height: 300px } .flash-card .back { font-size: 18px } }
+
 @media (max-width: 600px) {
   body { font-size: 16px }
   .hero-in { padding: 100px 16px 36px }
