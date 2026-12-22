@@ -2,7 +2,7 @@
 // the Netlify Function (production) and the local Node server (development).
 import GUIDE from "../data/guide.mjs";
 import { TOPICS, REF_PAGES } from "../data/topics.mjs";
-import { OPEN, READINGS, BOOKS, CONCEPTS, REPLICATIONS } from "../data/library.mjs";
+import { OPEN, READINGS, BOOKS, CONCEPTS, REPLICATIONS, TAKEAWAYS } from "../data/library.mjs";
 
 const json = (body, status = 200, extra = {}) =>
   new Response(JSON.stringify(body), {
@@ -90,7 +90,7 @@ export async function handle(req) {
       if (!parts.length || parts[0] === "health") return json({ ok: true, topics: TOPICS.length });
       if (parts[0] === "topics") return json(topicSummaries(), 200, cached);
       if (parts[0] === "guide") return json(GUIDE, 200, cached);
-      if (parts[0] === "library") return json({ open: OPEN, readings: READINGS, books: BOOKS, concepts: CONCEPTS, replications: REPLICATIONS }, 200, cached);
+      if (parts[0] === "library") return json({ open: OPEN, readings: READINGS, books: BOOKS, concepts: CONCEPTS, replications: REPLICATIONS, takeaways: TAKEAWAYS }, 200, cached);
       if (parts[0] === "search") return json(search(url.searchParams.get("q")));
       if (parts[0] === "quiz" && parts[1]) {
         const q = quizFor(parts[1]);

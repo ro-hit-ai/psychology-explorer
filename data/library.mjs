@@ -387,3 +387,52 @@ export const REPLICATIONS = [
 
 // Paper links: a DOI where one was checked, otherwise a search for the exact title.
 export const paperUrl = p => p.doi ? "https://doi.org/" + p.doi : "https://scholar.google.com/scholar?q=" + encodeURIComponent(`"${p.title}"`);
+
+// Three things to remember from each layer, shown at the top of its page.
+export const TAKEAWAYS = {
+  biology: [
+    "Learning is mostly connections between neurons getting stronger or weaker with use.",
+    "Brain chemicals do jobs, not feelings: dopamine signals that a result was better or worse than expected.",
+    "Genes and hormones shift the odds of a behaviour. They rarely decide it alone."
+  ],
+  perception: [
+    "Your brain predicts what it will see and hear, then uses the senses mostly to correct the guess.",
+    "When the input is unclear, expectation wins. That is how illusions work.",
+    "Attention lets in only a small part of the scene, so you can miss things in plain view."
+  ],
+  memory: [
+    "Memories are rebuilt each time you recall them, so confidence is no proof of accuracy.",
+    "Working memory holds about four chunks at once.",
+    "Testing yourself and spacing out study beat rereading."
+  ],
+  thinking: [
+    "Heuristics swap a hard question for an easier one. They are usually good enough and fail in predictable ways.",
+    "Slow, careful thinking can check fast intuition, but often it just defends the first answer.",
+    "When a conclusion matters to you, you look harder for evidence that supports it."
+  ],
+  emotion: [
+    "An emotion combines a body state with how you read the situation.",
+    "Feelings carry information about value and danger, and good decisions need them.",
+    "Wanting and liking are separate systems, which is why you can crave what you no longer enjoy."
+  ],
+  self: [
+    "Self-esteem may work as a gauge of how accepted you feel by others.",
+    "When actions and beliefs clash, people often change the belief to fit the action.",
+    "People often don't know why they acted, and invent a reason after the fact."
+  ],
+  social: [
+    "People conform to be right and to fit in. The second often changes only what they say.",
+    "Groups become part of who you are, which makes you favour insiders.",
+    "Situations shape behaviour more than people expect, and the most dramatic classic studies are weaker than their fame."
+  ],
+  personality: [
+    "Traits are tendencies that change the odds of a behaviour. They don't decide any one act.",
+    "The Big Five are continuous dimensions, and most people sit near the middle of each.",
+    "Personality is fairly stable, yet most people grow kinder and calmer with age."
+  ],
+  methods: [
+    "Small samples, flexible analysis and publication bias let false findings into print.",
+    "A single study is a clue. Large repeats with plans fixed in advance are the test.",
+    "Ask how big an effect is, not only whether it is significant."
+  ]
+};

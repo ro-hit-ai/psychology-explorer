@@ -40,6 +40,23 @@ export function useReveal(dep) {
   }, [dep]);
 }
 
+// Which section is in view, for the contents list. ids: section element ids.
+export function useScrollSpy(ids, dep) {
+  const [active, setActive] = useState(ids[0]);
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+    const seen = new Map();
+    const io = new IntersectionObserver(es => {
+      es.forEach(e => seen.set(e.target.id, e.isIntersecting));
+      const first = ids.find(id => seen.get(id));
+      if (first) setActive(first);
+    }, { rootMargin: "-25% 0px -65% 0px" });
+    const t = setTimeout(() => ids.forEach(id => { const el = document.getElementById(id); if (el) io.observe(el); }), 60);
+    return () => { clearTimeout(t); io.disconnect(); };
+  }, [dep]); // eslint-disable-line react-hooks/exhaustive-deps
+  return active;
+}
+
 // Line icons for section headings and tools.
 const ICONS = {
   mechanism: "M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8z",

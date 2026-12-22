@@ -6,14 +6,8 @@ import { api } from "./api.js";
 import { setGuide } from "./lib/labs.js";
 import { Home, Topic, RefPage, Experiments, Search } from "./pages/Pages.jsx";
 import { Replications, Library, Glossary, Review } from "./pages/Study.jsx";
+import { TopBar, TabBar, Brand, groupsFor } from "./components/Nav.jsx";
 
-const NAV = [
-  ["biology", "Biology"], ["perception", "Perception"], ["memory", "Memory"], ["thinking", "Thinking"],
-  ["emotion", "Emotion"], ["self", "Self"], ["social", "Social"], ["personality", "Personality"], ["methods", "Methods"],
-  ["fallacies", "Fallacies"], ["biases", "Biases"], ["myths", "Myths"], ["checker", "Claim checker"],
-  ["replications", "Replications"], ["glossary", "Glossary"], ["review", "Flashcards"], ["library", "Library"],
-  ["experiments", "All experiments"], ["search", "Search"]
-];
 
 function useHash() {
   const [hash, setHash] = useState(() => location.hash.slice(1));
@@ -29,6 +23,7 @@ export default function App() {
   const hash = useHash();
   const [data, setData] = useState(null);
   const [err, setErr] = useState(false);
+  const [drawer, setDrawer] = useState(false);
 
   useEffect(() => {
     Promise.all([api.guide(), api.topics(), api.library()])
@@ -81,28 +76,20 @@ export default function App() {
   return (
     <>
       <div className="progress" aria-hidden="true" />
-      <div className="bar">
-        <a className="brand" href="#">
-          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="9" cy="12" r="3" /><circle cx="22" cy="8" r="3" /><circle cx="24" cy="22" r="3" /><circle cx="11" cy="24" r="3" /><path d="M9 12L22 8L24 22L11 24Z M9 12L24 22" /></svg>
-          Psychology explorer
-        </a>
-        <nav className="topnav scroll" aria-label="Topics">
-          {NAV.map(([id, label]) => <a key={id} href={"#" + id} className={hash === id ? "on" : ""}>{label}</a>)}
-        </nav>
-      </div>
+      {data ? <TopBar hash={hash} topics={data.topics} drawer={drawer} setDrawer={setDrawer} /> : <header className="bar"><Brand /></header>}
       {page}
+      {data && <TabBar hash={hash} onMenu={() => setDrawer(true)} />}
       <footer className="foot"><div className="wrap foot-grid">
         <div>
-          <a className="brand" href="#">
-            <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="9" cy="12" r="3" /><circle cx="22" cy="8" r="3" /><circle cx="24" cy="22" r="3" /><circle cx="11" cy="24" r="3" /><path d="M9 12L22 8L24 22L11 24Z M9 12L24 22" /></svg>
-            Psychology explorer
-          </a>
+          <Brand />
           <p>How do biological, cognitive, psychological and social mechanisms interact to produce human behaviour?</p>
         </div>
-        <div>
-          <p>Explore</p>
-          <div className="foot-links">{NAV.map(([id, label]) => <a key={id} href={"#" + id}>{label}</a>)}</div>
-        </div>
+        {data && groupsFor(data.topics).map(g => (
+          <div key={g.id}>
+            <p>{g.label}</p>
+            <div className="foot-links">{g.items.map(([id, label]) => <a key={id} href={"#" + id}>{label}</a>)}</div>
+          </div>
+        ))}
         <div>
           <p>Built from “A starter guide to human psychology” (December 2026), with further reading from OpenStax <i>Psychology 2e</i>, the Noba modules and the large replication projects listed in the <a href="#library">library</a>. Evidence labels describe the current state of the evidence, not a final verdict. This is a learning tool, not a psychological assessment.</p>
         </div>

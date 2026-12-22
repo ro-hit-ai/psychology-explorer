@@ -1,6 +1,6 @@
 // The app's views: home, a topic layer, a reference page, all experiments, search.
 import { useEffect, useRef, useState } from "react";
-import { Hero, Labs, Quiz, Subs, Blocks, Table, ToLink, MiniArt, SecHead, Icon, useReveal, strip, slug, splitTitle } from "../components/Pieces.jsx";
+import { useScrollSpy, Hero, Labs, Quiz, Subs, Blocks, Table, ToLink, MiniArt, SecHead, Icon, useReveal, strip, slug, splitTitle } from "../components/Pieces.jsx";
 import { LABS } from "../lib/labs.js";
 import { api, scores, cards } from "../api.js";
 import { TopicExtras, STATUS } from "./Study.jsx";
@@ -113,6 +113,17 @@ export function Topic({ topic, guide, topics, lib }) {
   const s = guide.find(x => x.title.startsWith(topic.n + "."));
   const [name, tag] = splitTitle(s.title);
   const idx = topics.indexOf(topic), prev = topics[idx - 1], next = topics[idx + 1], best = scores.get();
+  const takeaways = lib.takeaways?.[topic.id];
+  const sections = [
+    takeaways && ["summary", "In 30 seconds"],
+    topic.labs.length > 0 && ["play", "Play"],
+    ...s.subs.map(x => [slug(x.title), x.title.replace("Key studies and evidence status", "Evidence").replace(/:.*/, "")]),
+    ["concepts", "Key concepts"],
+    lib.replications.some(r => r.topic === topic.id) && ["replications", "Did it replicate?"],
+    ["deeper", "Go deeper"],
+    ["quiz", "Quiz"]
+  ].filter(Boolean);
+  const active = useScrollSpy(sections.map(x => x[0]), topic.id);
   useReveal(topic.id);
   return (
     <>
@@ -127,23 +138,31 @@ export function Topic({ topic, guide, topics, lib }) {
         ))}</nav>
       </Hero>
       <nav className="scroll secnav" style={{ "--h": topic.hue }} aria-label="Sections">
-        {topic.labs.length > 0 && <ToLink page={topic.id} to="play">Play</ToLink>}
-        {s.subs.map(x => <ToLink key={x.title} page={topic.id} to={slug(x.title)}>{x.title.replace("Key studies and evidence status", "Evidence").replace(/:.*/, "")}</ToLink>)}
-        <ToLink page={topic.id} to="concepts">Concepts</ToLink>
-        {lib.replications.some(r => r.topic === topic.id) && <ToLink page={topic.id} to="replications">Replications</ToLink>}
-        <ToLink page={topic.id} to="deeper">Go deeper</ToLink>
-        <ToLink page={topic.id} to="quiz">Quiz</ToLink>
+        {sections.map(([id, label]) => <ToLink key={id} page={topic.id} to={id} className={active === id ? "on" : ""}>{label}</ToLink>)}
       </nav>
-      <main className="wrap" style={{ "--h": topic.hue }}>
-        <Labs ids={topic.labs} />
-        <Subs section={s} />
-        <TopicExtras topic={topic} lib={lib} topics={topics} />
-        <section className="quiz reveal" id="quiz"><SecHead icon="quiz">Check what stuck</SecHead><Quiz topic={topic} next={next} /></section>
-        <nav className="pn">
-          {prev ? <a href={"#" + prev.id}><small>Previous layer</small>{prev.short}</a> : <a href="#"><small>Back to</small>All layers</a>}
-          {next ? <a className="nx" href={"#" + next.id}><small>Next layer</small>{next.short}</a> : <a className="nx" href="#fallacies"><small>Next</small>Fallacies</a>}
-        </nav>
-      </main>
+      <div className="wrap with-toc" style={{ "--h": topic.hue }}>
+        <aside className="toc" aria-label="On this page">
+          <p className="toc-h">On this page</p>
+          <nav>{sections.map(([id, label]) => <ToLink key={id} page={topic.id} to={id} className={active === id ? "on" : ""} aria-current={active === id ? "location" : undefined}>{label}</ToLink>)}</nav>
+          <p className="toc-foot">{best[topic.id] != null ? `Your best quiz score: ${best[topic.id]} of ${topic.questions}` : `${topic.questions} quiz questions at the end`}</p>
+        </aside>
+        <main className="toc-body">
+          {takeaways && (
+            <section className="takeaways reveal" id="summary">
+              <p className="tk-h">In 30 seconds</p>
+              <ol>{takeaways.map((t, k) => <li key={k}>{t}</li>)}</ol>
+            </section>
+          )}
+          <Labs ids={topic.labs} />
+          <Subs section={s} />
+          <TopicExtras topic={topic} lib={lib} topics={topics} />
+          <section className="quiz reveal" id="quiz"><SecHead icon="quiz">Check what stuck</SecHead><Quiz topic={topic} next={next} /></section>
+          <nav className="pn">
+            {prev ? <a href={"#" + prev.id}><small>Previous layer</small>{prev.short}</a> : <a href="#"><small>Back to</small>All layers</a>}
+            {next ? <a className="nx" href={"#" + next.id}><small>Next layer</small>{next.short}</a> : <a className="nx" href="#fallacies"><small>Next</small>Fallacies</a>}
+          </nav>
+        </main>
+      </div>
     </>
   );
 }
