@@ -68,7 +68,7 @@ a { color: var(--acc) }
 .menu-btn svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; transition: transform .2s }
 .menu-btn:hover, .menu.open .menu-btn { color: #fff; background: rgba(255, 255, 255, .08) }
 .menu.open .menu-btn svg { transform: rotate(180deg) }
-.menu-btn.here { color: var(--acc); box-shadow: inset 0 -2px 0 var(--acc) }
+.menu-btn.here { color: var(--acc); background: var(--acc-soft) }
 .panel { position: absolute; top: calc(100% + 12px); left: 0; width: 380px; padding: 12px; border-radius: 22px; background: rgba(10, 18, 17, .97); border: 1px solid var(--edge); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .8); backdrop-filter: blur(20px); animation: drop .18s ease-out }
 .panel.layers { width: min(760px, 90vw) }
 .panel-head { margin: 4px 8px 10px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink2) }
@@ -99,7 +99,6 @@ a { color: var(--acc) }
 .drawer-grid { display: grid; gap: 2px }
 .drawer .m-item { padding: 12px }
 body.locked { overflow: hidden }
-.tabbar { display: none }
 @media (max-width: 960px) {
   .menus { display: none }
   .burger { display: grid }
@@ -107,12 +106,6 @@ body.locked { overflow: hidden }
 @media (max-width: 700px) {
   .bar { height: 58px; padding: 0 14px; gap: 10px }
   .brand { font-size: 16px }
-  .bar-end .icon-btn:not(.burger) { display: none }
-  .tabbar { position: fixed; z-index: 35; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: rgba(6, 12, 11, .92); backdrop-filter: blur(18px) saturate(1.4); border-top: 1px solid var(--edge) }
-  .tabbar a, .tabbar button { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; justify-content: center; border: 0; background: none; color: var(--ink2); font: 500 11.5px "Instrument Sans", sans-serif; text-decoration: none; border-radius: 12px; cursor: pointer }
-  .tabbar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
-  .tabbar .on { color: var(--acc); background: var(--acc-soft) }
-  body { padding-bottom: calc(70px + env(safe-area-inset-bottom)) }
 }
 
 /* hero */

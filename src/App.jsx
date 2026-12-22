@@ -6,7 +6,7 @@ import { api } from "./api.js";
 import { setGuide } from "./lib/labs.js";
 import { Home, Topic, RefPage, Experiments, Search } from "./pages/Pages.jsx";
 import { Replications, Library, Glossary, Review } from "./pages/Study.jsx";
-import { TopBar, TabBar, Brand, groupsFor } from "./components/Nav.jsx";
+import { TopBar, Brand, groupsFor } from "./components/Nav.jsx";
 
 
 function useHash() {
@@ -78,7 +78,6 @@ export default function App() {
       <div className="progress" aria-hidden="true" />
       {data ? <TopBar hash={hash} topics={data.topics} drawer={drawer} setDrawer={setDrawer} /> : <header className="bar"><Brand /></header>}
       {page}
-      {data && <TabBar hash={hash} onMenu={() => setDrawer(true)} />}
       <footer className="foot"><div className="wrap foot-grid">
         <div>
           <Brand />

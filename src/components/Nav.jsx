@@ -96,24 +96,3 @@ export function TopBar({ hash, topics, drawer, setDrawer }) {
     </>
   );
 }
-
-// Phone-only tab bar for the places people return to most.
-export function TabBar({ hash, onMenu }) {
-  const tabs = [
-    ["", "Home", "everyday"],
-    ["review", "Flashcards", "review"],
-    ["replications", "Tracker", "replications"],
-    ["search", "Search", "search"]
-  ];
-  return (
-    <nav className="tabbar" aria-label="Shortcuts">
-      {tabs.map(([id, label, icon]) => (
-        <a key={label} href={"#" + id} className={hash === id ? "on" : ""} aria-current={hash === id ? "page" : undefined}>
-          {icon === "search" ? <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg> : <Icon name={icon} />}
-          <span>{label}</span>
-        </a>
-      ))}
-      <button onClick={onMenu}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" /></svg><span>Menu</span></button>
-    </nav>
-  );
-}
